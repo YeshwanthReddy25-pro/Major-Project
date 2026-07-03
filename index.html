@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Outpro.India — Operations, Engineered</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.5/babel.min.js"></script>
+<style>
+  :root{
+    --paper:#F6F6F3;
+    --paper-alt:#EFEFEA;
+    --ink:#181B1F;
+    --ink-soft:#5B5F66;
+    --blue:#2B4C7E;
+    --signal:#FF5A1F;
+    --line:#D9D9D4;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;background:var(--paper);color:var(--ink);font-family:'Inter',sans-serif;}
+  #root{overflow-x:hidden;}
+  .mono{font-family:'IBM Plex Mono',monospace;letter-spacing:0.06em;text-transform:uppercase;}
+  h1,h2,h3{font-family:'Space Grotesk',sans-serif;margin:0;font-weight:600;}
+  p{line-height:1.6;color:var(--ink-soft);margin:0;}
+  a{color:inherit;text-decoration:none;}
+  button{font-family:inherit;cursor:pointer;}
+
+  .wrap{max-width:1120px;margin:0 auto;padding:0 28px;}
+  .hairline{border-top:1px solid var(--line);}
+
+  /* corner ticks */
+  .ticked{position:relative;}
+  .ticked::before,.ticked::after{content:"";position:absolute;width:10px;height:10px;border:1px solid var(--ink-soft);opacity:0.5;}
+  .ticked::before{top:-1px;left:0;border-right:none;border-bottom:none;}
+  .ticked::after{top:-1px;right:0;border-left:none;border-bottom:none;}
+
+  /* NAV */
+  .nav{position:sticky;top:0;z-index:50;background:rgba(246,246,243,0.92);backdrop-filter:blur(6px);border-bottom:1px solid var(--line);}
+  .nav-inner{display:flex;align-items:center;justify-content:space-between;height:72px;}
+  .logo{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:20px;display:flex;align-items:center;gap:8px;}
+  .logo-mark{width:10px;height:10px;background:var(--signal);}
+  .nav-links{display:flex;gap:28px;align-items:center;}
+  .nav-link{font-size:14px;font-weight:500;padding:6px 2px;border-bottom:2px solid transparent;transition:border-color .15s;}
+  .nav-link.active,.nav-link:hover{border-color:var(--signal);}
+  .cta-btn{background:var(--ink);color:var(--paper);padding:10px 18px;font-size:13px;font-weight:600;border:none;}
+  .cta-btn:hover{background:var(--signal);}
+  .cta-outline{border:1px solid var(--ink);background:transparent;color:var(--ink);padding:10px 18px;font-size:13px;font-weight:600;}
+  .cta-outline:hover{border-color:var(--signal);color:var(--signal);}
+  .burger{display:none;background:none;border:none;font-size:22px;}
+
+  /* HERO */
+  .hero{padding:96px 0 72px;}
+  .eyebrow{font-size:12px;color:var(--blue);margin-bottom:18px;display:flex;align-items:center;gap:10px;}
+  .eyebrow .rule{width:32px;height:1px;background:var(--blue);}
+  .hero h1{font-size:56px;line-height:1.08;max-width:820px;letter-spacing:-0.015em;}
+  .hero h1 span{color:var(--blue);}
+  .hero p.lead{margin-top:22px;font-size:18px;max-width:560px;}
+  .hero-actions{display:flex;gap:14px;margin-top:34px;}
+
+  /* schematic diagram */
+  .diagram{margin-top:72px;padding:32px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);}
+  .diagram-row{display:flex;align-items:center;justify-content:space-between;}
+  .diagram-node{text-align:center;flex:1;}
+  .diagram-node .dot{width:14px;height:14px;border:2px solid var(--blue);border-radius:50%;margin:0 auto 12px;background:var(--paper);position:relative;z-index:2;}
+  .diagram-node.filled .dot{background:var(--signal);border-color:var(--signal);}
+  .diagram-node .label{font-size:13px;font-weight:600;}
+  .diagram-node .num{font-size:11px;color:var(--ink-soft);}
+  .diagram-line{flex:1;height:1px;background:repeating-linear-gradient(90deg,var(--blue) 0 6px,transparent 6px 12px);margin-top:-30px;}
+
+  /* metrics */
+  .metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);}
+  .metric{padding:32px 24px;border-right:1px solid var(--line);}
+  .metric:last-child{border-right:none;}
+  .metric .num{font-family:'Space Grotesk',sans-serif;font-size:34px;font-weight:700;color:var(--blue);}
+  .metric .label{margin-top:6px;font-size:13px;color:var(--ink-soft);}
+
+  /* section header */
+  .section{padding:88px 0;}
+  .section.alt{background:var(--paper-alt);}
+  .sec-head{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:48px;flex-wrap:wrap;gap:16px;}
+  .sec-tag{font-size:12px;color:var(--blue);margin-bottom:10px;}
+  .sec-head h2{font-size:34px;letter-spacing:-0.01em;max-width:520px;}
+  .sec-desc{max-width:340px;font-size:14px;}
+
+  /* services */
+  .services-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border:1px solid var(--line);}
+  .service-card{background:var(--paper);padding:32px 28px;position:relative;min-height:190px;transition:background .15s;}
+  .service-card:hover{background:var(--paper-alt);}
+  .service-card .idx{font-size:12px;color:var(--ink-soft);margin-bottom:24px;}
+  .service-card h3{font-size:18px;margin-bottom:10px;}
+  .service-card p{font-size:13.5px;}
+
+  /* portfolio */
+  .portfolio-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;}
+  .case-card{border:1px solid var(--line);background:var(--paper);}
+  .case-thumb{height:150px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-family:'Space Grotesk',sans-serif;font-size:13px;color:var(--ink-soft);}
+  .case-body{padding:22px;}
+  .case-body .kpi{font-size:12px;color:var(--signal);margin-bottom:8px;font-weight:600;}
+  .case-body h3{font-size:16px;margin-bottom:8px;}
+  .case-body p{font-size:13px;}
+
+  /* testimonials */
+  .testi-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:1px;background:var(--line);border:1px solid var(--line);}
+  .testi-card{background:var(--paper);padding:34px;}
+  .testi-quote{font-family:'Space Grotesk',sans-serif;font-size:19px;line-height:1.45;color:var(--ink);}
+  .testi-who{margin-top:20px;font-size:13px;color:var(--ink-soft);}
+
+  /* about */
+  .about-grid{display:grid;grid-template-columns:1fr 1fr;gap:64px;align-items:start;}
+  .values-list{margin-top:28px;}
+  .value-row{display:flex;gap:16px;padding:18px 0;border-top:1px solid var(--line);}
+  .value-row .num{font-size:12px;color:var(--blue);width:28px;flex-shrink:0;}
+  .value-row h4{font-size:15px;margin-bottom:4px;}
+  .value-row p{font-size:13.5px;}
+  .team-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:24px;margin-top:28px;}
+  .team-card{border:1px solid var(--line);padding:20px;}
+  .team-avatar{width:44px;height:44px;background:var(--blue);color:#fff;display:flex;align-items:center;justify-content:center;font-family:'Space Grotesk';font-weight:600;margin-bottom:14px;}
+  .team-card h4{font-size:14.5px;}
+  .team-card .role{font-size:12px;color:var(--ink-soft);margin-top:2px;}
+
+  /* contact */
+  .contact-grid{display:grid;grid-template-columns:1fr 1fr;gap:64px;}
+  .field{margin-bottom:20px;}
+  .field label{display:block;font-size:12px;margin-bottom:8px;color:var(--ink-soft);}
+  .field input,.field textarea{width:100%;padding:12px 14px;border:1px solid var(--line);background:var(--paper);font-family:'Inter';font-size:14px;color:var(--ink);}
+  .field textarea{resize:vertical;min-height:110px;}
+  .field input:focus,.field textarea:focus{outline:2px solid var(--blue);outline-offset:1px;}
+  .contact-info .row{padding:16px 0;border-top:1px solid var(--line);}
+  .contact-info .row .k{font-size:12px;color:var(--ink-soft);}
+  .contact-info .row .v{font-size:15px;margin-top:4px;}
+  .success-msg{background:#EAF3EC;border:1px solid #B9D6BE;color:#2C5A38;padding:14px 16px;font-size:14px;margin-top:16px;}
+
+  /* footer */
+  footer{border-top:1px solid var(--line);padding:48px 0;}
+  .footer-inner{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:20px;}
+  .footer-links{display:flex;gap:24px;font-size:13px;color:var(--ink-soft);}
+  .footer-note{font-size:12px;color:var(--ink-soft);}
+
+  @media(max-width:860px){
+    .hero h1{font-size:38px;}
+    .metrics{grid-template-columns:repeat(2,1fr);}
+    .metric{border-bottom:1px solid var(--line);}
+    .services-grid,.portfolio-grid,.testi-grid,.about-grid,.contact-grid,.team-grid{grid-template-columns:1fr;}
+    .diagram-row{flex-wrap:wrap;gap:20px;}
+    .diagram-line{display:none;}
+    .nav-links{display:none;}
+    .burger{display:block;}
+  }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const {useState} = React;
+
+const PAGES = ["Home","About","Services","Portfolio","Testimonials","Contact"];
+
+function Nav({page,setPage}){
+  const [open,setOpen] = useState(false);
+  return (
+    <div className="nav">
+      <div className="wrap nav-inner">
+        <div className="logo" onClick={()=>setPage("Home")} style={{cursor:"pointer"}}>
+          <span className="logo-mark"></span> OUTPRO.INDIA
+        </div>
+        <div className="nav-links">
+          {PAGES.map(p=>(
+            <a key={p} className={"nav-link"+(page===p?" active":"")} onClick={()=>setPage(p)} style={{cursor:"pointer"}}>{p}</a>
+          ))}
+          <button className="cta-btn" onClick={()=>setPage("Contact")}>Start a project</button>
+        </div>
+        <button className="burger" onClick={()=>setOpen(!open)}>☰</button>
+      </div>
+      {open && (
+        <div className="wrap" style={{paddingBottom:16,display:"flex",flexDirection:"column",gap:12}}>
+          {PAGES.map(p=>(
+            <a key={p} onClick={()=>{setPage(p);setOpen(false);}} style={{fontSize:14,cursor:"pointer"}}>{p}</a>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function Hero({setPage}){
+  const steps = [
+    {n:"01",label:"Strategy"},
+    {n:"02",label:"Design"},
+    {n:"03",label:"Build"},
+    {n:"04",label:"Scale",filled:true},
+  ];
+  return (
+    <section className="hero wrap">
+      <div className="eyebrow"><span className="rule"></span> OPERATIONS, ENGINEERED</div>
+      <h1>We build the <span>back-office systems</span> that let growing companies scale without friction.</h1>
+      <p className="lead">Outpro.India partners with businesses to design, build, and run the operational infrastructure behind their growth — from process to platform.</p>
+      <div className="hero-actions">
+        <button className="cta-btn" onClick={()=>setPage("Contact")}>Start a project</button>
+        <button className="cta-outline" onClick={()=>setPage("Portfolio")}>View our work</button>
+      </div>
+      <div className="diagram">
+        <div className="diagram-row">
+          {steps.map((s,i)=>(
+            <React.Fragment key={s.n}>
+              <div className={"diagram-node"+(s.filled?" filled":"")}>
+                <div className="dot"></div>
+                <div className="label">{s.label}</div>
+                <div className="num mono">{s.n}</div>
+              </div>
+              {i<steps.length-1 && <div className="diagram-line"></div>}
+            </React.Fragment>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function Metrics(){
+  const data = [
+    {num:"120+",label:"Clients served"},
+    {num:"98%",label:"Client retention"},
+    {num:"40",label:"Team members"},
+    {num:"6 yrs",label:"In operation"},
+  ];
+  return (
+    <div className="metrics">
+      {data.map(m=>(
+        <div className="metric" key={m.label}>
+          <div className="num">{m.num}</div>
+          <div className="label">{m.label}</div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+const SERVICES = [
+  {title:"Business Process Outsourcing", desc:"Dedicated teams that run recurring operations so yours can focus on growth."},
+  {title:"Digital Transformation", desc:"Moving manual, paper-based workflows onto modern, trackable systems."},
+  {title:"Customer Support Operations", desc:"Trained support pods that plug into your existing tools and tone of voice."},
+  {title:"Data & Reporting", desc:"Clean dashboards and recurring reports that tell you what's actually happening."},
+  {title:"Quality Assurance", desc:"Independent QA layers that catch issues before your customers do."},
+  {title:"Staff Augmentation", desc:"Skilled contract talent embedded directly into your team, fast."},
+];
+
+function ServicesSection({compact}){
+  return (
+    <section className={"section"+(compact?"":" alt")} id="services">
+      <div className="wrap">
+        <div className="sec-head">
+          <div>
+            <div className="sec-tag mono">§ 02 — SERVICES</div>
+            <h2>What we run for you</h2>
+          </div>
+          <p className="sec-desc">Six core service lines, each staffed and managed end-to-end by Outpro.India.</p>
+        </div>
+        <div className="services-grid">
+          {SERVICES.map((s,i)=>(
+            <div className="service-card" key={s.title}>
+              <div className="idx mono">{String(i+1).padStart(2,"0")}</div>
+              <h3>{s.title}</h3>
+              <p>{s.desc}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+const CASES = [
+  {kpi:"−32% handling time", title:"Retail support desk overhaul", desc:"Rebuilt a fashion retailer's support workflow across three regions."},
+  {kpi:"3x faster reporting", title:"Finance ops dashboard", desc:"Replaced spreadsheet reporting with a live operations dashboard."},
+  {kpi:"99.2% QA pass rate", title:"Logistics QA program", desc:"Stood up an independent QA layer for a logistics platform."},
+];
+
+function PortfolioSection(){
+  return (
+    <section className="section" id="portfolio">
+      <div className="wrap">
+        <div className="sec-head">
+          <div>
+            <div className="sec-tag mono">§ 03 — PORTFOLIO</div>
+            <h2>Selected case studies</h2>
+          </div>
+          <p className="sec-desc">A few of the engagements we're proudest of, with outcomes attached.</p>
+        </div>
+        <div className="portfolio-grid">
+          {CASES.map(c=>(
+            <div className="case-card" key={c.title}>
+              <div className="case-thumb mono">CASE STUDY</div>
+              <div className="case-body">
+                <div className="kpi">{c.kpi}</div>
+                <h3>{c.title}</h3>
+                <p>{c.desc}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+const TESTIMONIALS = [
+  {quote:"Outpro didn't just staff a team — they redesigned how the whole process worked.", who:"Ops Director, D2C retail brand"},
+  {quote:"Reporting that used to take us three days now updates itself every morning.", who:"Finance Lead, logistics company"},
+];
+
+function TestimonialsSection(){
+  return (
+    <section className="section alt" id="testimonials">
+      <div className="wrap">
+        <div className="sec-head">
+          <div>
+            <div className="sec-tag mono">§ 04 — TESTIMONIALS</div>
+            <h2>What clients say</h2>
+          </div>
+        </div>
+        <div className="testi-grid">
+          {TESTIMONIALS.map(t=>(
+            <div className="testi-card" key={t.who}>
+              <div className="testi-quote">"{t.quote}"</div>
+              <div className="testi-who mono">{t.who}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function Home({setPage}){
+  return (
+    <>
+      <Hero setPage={setPage}/>
+      <Metrics/>
+      <ServicesSection compact/>
+      <PortfolioSection/>
+      <TestimonialsSection/>
+      <CTASection setPage={setPage}/>
+    </>
+  );
+}
+
+function CTASection({setPage}){
+  return (
+    <section className="section">
+      <div className="wrap" style={{textAlign:"center"}}>
+        <div className="sec-tag mono" style={{justifyContent:"center",display:"flex"}}>§ 05 — GET STARTED</div>
+        <h2 style={{fontSize:34,maxWidth:520,margin:"0 auto"}}>Ready to hand off the operations that slow you down?</h2>
+        <div style={{marginTop:28}}>
+          <button className="cta-btn" onClick={()=>setPage("Contact")}>Start a project</button>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+const VALUES = [
+  {title:"Ownership", desc:"We run processes like they're our own, not like a vendor watching the clock."},
+  {title:"Transparency", desc:"Clients see the same dashboards and numbers we do — no black boxes."},
+  {title:"Craft", desc:"Every workflow is designed properly, not patched together to just work."},
+];
+
+const TEAM = [
+  {name:"A. Rao", role:"Founder & CEO"},
+  {name:"S. Menon", role:"Head of Operations"},
+  {name:"P. Iyer", role:"Head of Delivery"},
+  {name:"K. Sharma", role:"Head of QA"},
+];
+
+function About(){
+  return (
+    <section className="section wrap">
+      <div className="sec-tag mono">§ 01 — ABOUT US</div>
+      <h2 style={{fontSize:36,maxWidth:600,marginBottom:48}}>Built by operators, for operators.</h2>
+      <div className="about-grid">
+        <div>
+          <p>Outpro.India started in 2020 when three former operations leads got tired of watching good companies get held back by bad back-office systems. We set out to build the outsourced operations partner we always wished we'd had.</p>
+          <p style={{marginTop:16}}>Today we run support, QA, and data operations for over a hundred clients — treating every workflow like it's the one thing keeping their business running. Because often, it is.</p>
+          <div className="values-list">
+            {VALUES.map((v,i)=>(
+              <div className="value-row" key={v.title}>
+                <div className="num mono">{String(i+1).padStart(2,"0")}</div>
+                <div>
+                  <h4>{v.title}</h4>
+                  <p>{v.desc}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+        <div>
+          <h3 style={{fontSize:16,marginBottom:6}}>Leadership</h3>
+          <p style={{fontSize:13.5}}>The people accountable for what we deliver.</p>
+          <div className="team-grid">
+            {TEAM.map(t=>(
+              <div className="team-card" key={t.name}>
+                <div className="team-avatar">{t.name.split(" ").map(w=>w[0]).join("")}</div>
+                <h4>{t.name}</h4>
+                <div className="role">{t.role}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function Contact(){
+  const [sent,setSent] = useState(false);
+  const [form,setForm] = useState({name:"",email:"",message:""});
+  const submit = (e)=>{
+    e.preventDefault();
+    setSent(true);
+  };
+  return (
+    <section className="section wrap">
+      <div className="sec-tag mono">§ 06 — CONTACT</div>
+      <h2 style={{fontSize:36,maxWidth:600,marginBottom:48}}>Tell us what's slowing you down.</h2>
+      <div className="contact-grid">
+        <form onSubmit={submit}>
+          <div className="field">
+            <label>Full name</label>
+            <input required value={form.name} onChange={e=>setForm({...form,name:e.target.value})} placeholder="Jordan Patel"/>
+          </div>
+          <div className="field">
+            <label>Work email</label>
+            <input required type="email" value={form.email} onChange={e=>setForm({...form,email:e.target.value})} placeholder="jordan@company.com"/>
+          </div>
+          <div className="field">
+            <label>What do you need help with?</label>
+            <textarea required value={form.message} onChange={e=>setForm({...form,message:e.target.value})} placeholder="Tell us about your operation..."/>
+          </div>
+          <button className="cta-btn" type="submit">Send message</button>
+          {sent && <div className="success-msg">Thanks — this is a UI-only demo form, so nothing was actually sent. Wire this up to a service like Formspree to make it live.</div>}
+        </form>
+        <div className="contact-info">
+          <div className="row">
+            <div className="k mono">EMAIL</div>
+            <div className="v">hello@outpro.india</div>
+          </div>
+          <div className="row">
+            <div className="k mono">PHONE</div>
+            <div className="v">+91 91083 21780</div>
+          </div>
+          <div className="row">
+            <div className="k mono">OFFICE</div>
+            <div className="v">Hustlehub Tech Park, Somasundarapalya Main Rd, Karnataka 560102</div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function Footer({setPage}){
+  return (
+    <footer>
+      <div className="wrap footer-inner">
+        <div className="logo" style={{fontSize:16}}><span className="logo-mark"></span> OUTPRO.INDIA</div>
+        <div className="footer-links">
+          {PAGES.map(p=>(<a key={p} onClick={()=>setPage(p)} style={{cursor:"pointer"}}>{p}</a>))}
+        </div>
+        <div className="footer-note">© 2026 Outpro.India — Fresher project build</div>
+      </div>
+    </footer>
+  );
+}
+
+function App(){
+  const [page,setPage] = useState("Home");
+  window.scrollTo(0,0);
+  return (
+    <>
+      <Nav page={page} setPage={setPage}/>
+      {page==="Home" && <Home setPage={setPage}/>}
+      {page==="About" && <About/>}
+      {page==="Services" && <ServicesSection/>}
+      {page==="Portfolio" && <PortfolioSection/>}
+      {page==="Testimonials" && <TestimonialsSection/>}
+      {page==="Contact" && <Contact/>}
+      <Footer setPage={setPage}/>
+    </>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App/>);
+</script>
+</body>
+</html>
